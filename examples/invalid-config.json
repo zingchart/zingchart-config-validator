@@ -1,0 +1,56 @@
+{
+  "type": "variwide",
+  "globals": {
+    "fontFamily": "Lucida Sans Unicode"
+  },
+  "custom": true,
+  "title": "Labor costs in Europe, 2016",
+  "options": {
+    "data": "countryData"
+  },
+  "plot": {
+    "valueBox": {
+      "text": "\u20AC%data-value",
+      "color": "#000",
+      "overlap": false
+    },
+    "tooltipText": "<span style=\"font-size:17px;color:%color\"><b>%plot-text</b></span><br><br>Labor costs: <b>\u20AC%data-value/h</b><br>GDP: <b>\u20AC%data-size million</b>"
+  },
+  "plotarea": {
+    "margin": "dynamic"
+  },
+  "scaleX": {
+    "label": {
+      "text": "Column widths are proportional to GDP",
+      "bold": false
+    },
+    "item": {
+      "color": "#000",
+      "fontSize": 10,
+      "angle": 330
+    }
+  },
+  "scaleY": {
+    "guide": {
+      "lineStyle": "solid"
+    }
+  },
+  "source": "Source: Eurostat",
+  "tooltip": {
+    "padding": "10px",
+    "fontSize": "12px",
+    "backgroundColor": "#fff",
+    "alpha": 0.9,
+    "color": "#000",
+    "align": "left",
+    "borderRadius": "7px",
+    "borderWidth": "2px",
+    "offsetY": 5,
+    "shadow": true,
+    "shadowDistance": 2,
+    "borderColor": "%color-1",
+    "placement": "node:top",
+    "callout": true,
+    "text": "<span style=\"font-size:17px;color:%color;font-weight:bold;\">\u220e %plot-text</span><br><br>Labor costs: <b>\u20AC%data-value/h</b><br>GDP: <b>\u20AC%data-size million</b>"
+  }
+}
