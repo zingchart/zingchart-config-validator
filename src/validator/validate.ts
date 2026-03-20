@@ -7,7 +7,8 @@ export function validateZingChartConfig(config: unknown): ValidationResult<ZingC
 
   if (!result.success) {
     const tree = z.treeifyError(result.error);
-    const formatted = formatTreeifiedError(tree).join('\n');
+    const cleanedError = cleanZodError(tree);
+    const formatted = formatTreeifiedError(cleanedError).join('\n');
 
     return {
       success: false,
@@ -19,6 +20,11 @@ export function validateZingChartConfig(config: unknown): ValidationResult<ZingC
     success: true,
     data: result.data,
   };
+};
+
+function cleanZodError(error: any) {
+  error.errors = error.errors.filter((message: string) => !message.includes('Unrecognized keys:'));
+  return error;
 };
 
 function formatTreeifiedError(
