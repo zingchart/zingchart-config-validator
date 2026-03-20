@@ -29,7 +29,6 @@ function cleanZodError(error: any) {
 
 function formatTreeifiedError(
   tree: Record<string, any>,
-  prefix = '',
   indentLevel = 0
 ): string[] {
   const lines: string[] = [];
@@ -37,22 +36,22 @@ function formatTreeifiedError(
 
   for (const key in tree) {
     const value = tree[key];
-
     if (typeof value === 'string') {
-      lines.push(`${indent}${prefix}${key} → ${value}`);
+      // Direct message
+      lines.push(`${indent}→ ${value}`);
     } else if (Array.isArray(value)) {
-      // List each item with its index
-      value.forEach((v, i) => {
+      value.forEach((v) => {
         if (typeof v === 'string') {
-          lines.push(`${indent}${prefix}${key} [${i}] → ${v}`);
-        } else {
-          // nested object inside array
-          lines.push(...formatTreeifiedError(v, `${prefix}${key} [${i}] → `, indentLevel + 1));
+          lines.push(`${indent}→ ${v}`);
+        } else if (typeof v === 'object' && v !== null) {
+          // Nested object
+          lines.push(...formatTreeifiedError(v, indentLevel));
         }
       });
     } else if (typeof value === 'object' && value !== null) {
-      lines.push(`${indent}${prefix}${key}`);
-      lines.push(...formatTreeifiedError(value, '', indentLevel + 1));
+      // Key name line
+      if (key !== 'properties') lines.push(`${indent}${key}`);
+      lines.push(...formatTreeifiedError(value, key === 'properties' ? indentLevel : indentLevel + 1));
     }
   }
 
