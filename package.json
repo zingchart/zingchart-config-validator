@@ -16,7 +16,7 @@
     }
   },
   "bin": {
-    "zc-validate": "./dist/cli/validate-config.js"
+    "zc-validate": "dist/cli/validate-config.js"
   },
   "files": [
     "dist/"
