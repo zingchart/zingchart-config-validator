@@ -2323,7 +2323,7 @@ const optionsSchema: z.ZodType<any> = z.object({
   "'link[sibling]'": z.lazy(() => linkSchema)
     .optional()
     .describe("Styles the links between siblings."),
-  "links": z.lazy(() => linkSchema)
+  "links": z.lazy(() => link1Schema)
     .optional()
     .describe("Sets the styling for specific links specified by \"SOURCEID-TARGETID\" keys"),
   "mainbox": z.lazy(() => toolbarMainboxSchema)
@@ -3936,6 +3936,18 @@ const nodeSchema = z.object({
     const fixedKeys: string[] = [];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^.+?$/, schema: treeNodeSchema }
+    ];
+
+    validateDynamicKeys(objRecord, fixedKeys, dynamicMap, ctx);
+  });
+
+const link1Schema = z.object({
+}).loose()
+  .superRefine((obj, ctx) => {
+    const objRecord = obj as Record<string, unknown>;
+    const fixedKeys: string[] = [];
+    const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
+      { regex: /^.+?$/, schema: linkSchema }
     ];
 
     validateDynamicKeys(objRecord, fixedKeys, dynamicMap, ctx);
@@ -11629,6 +11641,9 @@ const graphShapeSchema = z.object({
   "backgroundScale": numberLike
     .optional()
     .describe("Scales the background image using the specified ratio."),
+  "border": numberLike.or(z.enum(EnabledEnum).or(z.string().regex(/^(?:0|[-+]?\d*\.?\d+(?:px|em|rem|%)?)(?:\s+(?:none|hidden|dotted|dashed|solid|double|groove|ridge|inset|outset)(?:\s+(?:#[0-9a-fA-F]{3,6}|rgba?\([^)]+\)|hsla?\([^)]+\)|\b[a-zA-Z]+\b))?)?$/g)))
+    .optional()
+    .describe("Sets the border width of the object. Can be a single value or a string of values, setting the values in the order \"top right bottom left\""),
   "border-alpha": numberLike
     .optional()
     .describe("Sets the transparency level of the border on the object. Values must range between 0.0 and 1.0, with 0.0 being completely transparent and 1.0 being completely opaque. Note that values require the leading 0 before the decimal point."),
@@ -11878,7 +11893,7 @@ const graphShapeSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["alpha","angle","angle-end","angleEnd","angle-start","angleStart","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","border-alpha","borderAlpha","border-color","borderColor","border-radius","borderRadius","border-width","borderWidth","class","cursor","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hover-state","hoverState","id","label","limit","line-cap","lineCap","line-color","lineColor","line-gap-size","lineGapSize","line-join","lineJoin","line-segment-size","lineSegmentSize","line-style","lineStyle","line-width","lineWidth","map","media-rules","mediaRules","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","points","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","size","size-2","size2","slice","target","tooltip","type","url","visible","width","x","y","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["alpha","angle","angle-end","angleEnd","angle-start","angleStart","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","border","border-alpha","borderAlpha","border-color","borderColor","border-radius","borderRadius","border-width","borderWidth","class","cursor","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hover-state","hoverState","id","label","limit","line-cap","lineCap","line-color","lineColor","line-gap-size","lineGapSize","line-join","lineJoin","line-segment-size","lineSegmentSize","line-style","lineStyle","line-width","lineWidth","map","media-rules","mediaRules","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","points","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","size","size-2","size2","slice","target","tooltip","type","url","visible","width","x","y","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -11959,6 +11974,9 @@ const mediaRulesGraphShapeSchema = z.object({
   "backgroundScale": numberLike
     .optional()
     .describe("Scales the background image using the specified ratio."),
+  "border": numberLike.or(z.enum(EnabledEnum).or(z.string().regex(/^(?:0|[-+]?\d*\.?\d+(?:px|em|rem|%)?)(?:\s+(?:none|hidden|dotted|dashed|solid|double|groove|ridge|inset|outset)(?:\s+(?:#[0-9a-fA-F]{3,6}|rgba?\([^)]+\)|hsla?\([^)]+\)|\b[a-zA-Z]+\b))?)?$/g)))
+    .optional()
+    .describe("Sets the border width of the object. Can be a single value or a string of values, setting the values in the order \"top right bottom left\""),
   "border-alpha": numberLike
     .optional()
     .describe("Sets the transparency level of the border on the object. Values must range between 0.0 and 1.0, with 0.0 being completely transparent and 1.0 being completely opaque. Note that values require the leading 0 before the decimal point."),
@@ -12214,7 +12232,7 @@ const mediaRulesGraphShapeSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["alpha","angle","angle-end","angleEnd","angle-start","angleStart","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","border-alpha","borderAlpha","border-color","borderColor","border-radius","borderRadius","border-width","borderWidth","class","cursor","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","limit","line-cap","lineCap","line-color","lineColor","line-gap-size","lineGapSize","line-join","lineJoin","line-segment-size","lineSegmentSize","line-style","lineStyle","line-width","lineWidth","map","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","points","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","size","size-2","size2","slice","target","type","url","visible","width","x","y","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["alpha","angle","angle-end","angleEnd","angle-start","angleStart","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","border","border-alpha","borderAlpha","border-color","borderColor","border-radius","borderRadius","border-width","borderWidth","class","cursor","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","limit","line-cap","lineCap","line-color","lineColor","line-gap-size","lineGapSize","line-join","lineJoin","line-segment-size","lineSegmentSize","line-style","lineStyle","line-width","lineWidth","map","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","points","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","size","size-2","size2","slice","target","type","url","visible","width","x","y","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -12295,6 +12313,9 @@ const mapShapeSchema = z.object({
   "backgroundScale": numberLike
     .optional()
     .describe("Scales the background image using the specified ratio."),
+  "border": numberLike.or(z.enum(EnabledEnum).or(z.string().regex(/^(?:0|[-+]?\d*\.?\d+(?:px|em|rem|%)?)(?:\s+(?:none|hidden|dotted|dashed|solid|double|groove|ridge|inset|outset)(?:\s+(?:#[0-9a-fA-F]{3,6}|rgba?\([^)]+\)|hsla?\([^)]+\)|\b[a-zA-Z]+\b))?)?$/g)))
+    .optional()
+    .describe("Sets the border width of the object. Can be a single value or a string of values, setting the values in the order \"top right bottom left\""),
   "border-alpha": numberLike
     .optional()
     .describe("Sets the transparency level of the border on the object. Values must range between 0.0 and 1.0, with 0.0 being completely transparent and 1.0 being completely opaque. Note that values require the leading 0 before the decimal point."),
@@ -12550,7 +12571,7 @@ const mapShapeSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["alpha","angle","angle-end","angleEnd","angle-start","angleStart","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","border-alpha","borderAlpha","border-color","borderColor","border-radius","borderRadius","border-width","borderWidth","class","cursor","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","gradient-colors","gradientColors","gradient-stops","gradientStops","group","height","hover-state","hoverState","id","label","limit","line-cap","lineCap","line-color","lineColor","line-gap-size","lineGapSize","line-join","lineJoin","line-segment-size","lineSegmentSize","line-style","lineStyle","line-width","lineWidth","map","media-rules","mediaRules","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","options","points","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","size","size-2","size2","slice","target","tooltip","type","url","visible","width","x","y","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["alpha","angle","angle-end","angleEnd","angle-start","angleStart","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","border","border-alpha","borderAlpha","border-color","borderColor","border-radius","borderRadius","border-width","borderWidth","class","cursor","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","gradient-colors","gradientColors","gradient-stops","gradientStops","group","height","hover-state","hoverState","id","label","limit","line-cap","lineCap","line-color","lineColor","line-gap-size","lineGapSize","line-join","lineJoin","line-segment-size","lineSegmentSize","line-style","lineStyle","line-width","lineWidth","map","media-rules","mediaRules","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","options","points","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","size","size-2","size2","slice","target","tooltip","type","url","visible","width","x","y","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -21469,6 +21490,12 @@ const treeNodeSchema = z.object({
   "width": numberLike
     .optional()
     .describe("Sets the object's width."),
+  "x": numberLike
+    .optional()
+    .describe("Sets the X position of the object."),
+  "y": numberLike
+    .optional()
+    .describe("Sets the Y position of the object."),
   "z-index": numberLike
     .optional()
     .describe("Sets the z position of the object. Objects with higher z indexes will appear \"above\" those with lower z index values."),
@@ -21484,7 +21511,7 @@ const treeNodeSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","border-alpha","borderAlpha","border-color","borderColor","border-width","borderWidth","bottom-state","bottomState","class","cursor","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hover-state","hoverState","id","label","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","size","size-2","size2","target","tooltip","top-state","topState","type","url","visible","width","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","border-alpha","borderAlpha","border-color","borderColor","border-width","borderWidth","bottom-state","bottomState","class","cursor","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hover-state","hoverState","id","label","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","size","size-2","size2","target","tooltip","top-state","topState","type","url","visible","width","x","y","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -21715,6 +21742,12 @@ const mediaRulesTreeNodeSchema = z.object({
   "width": numberLike
     .optional()
     .describe("Sets the object's width."),
+  "x": numberLike
+    .optional()
+    .describe("Sets the X position of the object."),
+  "y": numberLike
+    .optional()
+    .describe("Sets the Y position of the object."),
   "z-index": numberLike
     .optional()
     .describe("Sets the z position of the object. Objects with higher z indexes will appear \"above\" those with lower z index values."),
@@ -21730,7 +21763,7 @@ const mediaRulesTreeNodeSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","border-alpha","borderAlpha","border-color","borderColor","border-width","borderWidth","class","cursor","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","size","size-2","size2","target","type","url","visible","width","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","border-alpha","borderAlpha","border-color","borderColor","border-width","borderWidth","class","cursor","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","size","size-2","size2","target","type","url","visible","width","x","y","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -21916,6 +21949,12 @@ const stateTreeNodeSchema = z.object({
   "width": numberLike
     .optional()
     .describe("Sets the object's width."),
+  "x": numberLike
+    .optional()
+    .describe("Sets the X position of the object."),
+  "y": numberLike
+    .optional()
+    .describe("Sets the Y position of the object."),
 }).strict();
 
 const linkSchema = z.object({
@@ -27370,6 +27409,9 @@ const stateGraphShapeSchema = z.object({
   "backgroundScale": numberLike
     .optional()
     .describe("Scales the background image using the specified ratio."),
+  "border": numberLike.or(z.enum(EnabledEnum).or(z.string().regex(/^(?:0|[-+]?\d*\.?\d+(?:px|em|rem|%)?)(?:\s+(?:none|hidden|dotted|dashed|solid|double|groove|ridge|inset|outset)(?:\s+(?:#[0-9a-fA-F]{3,6}|rgba?\([^)]+\)|hsla?\([^)]+\)|\b[a-zA-Z]+\b))?)?$/g)))
+    .optional()
+    .describe("Sets the border width of the object. Can be a single value or a string of values, setting the values in the order \"top right bottom left\""),
   "border-alpha": numberLike
     .optional()
     .describe("Sets the transparency level of the border on the object. Values must range between 0.0 and 1.0, with 0.0 being completely transparent and 1.0 being completely opaque. Note that values require the leading 0 before the decimal point."),
@@ -61912,6 +61954,12 @@ const valueBoxPlotSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -62137,7 +62185,7 @@ const valueBoxPlotSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-tip","calloutTip","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","connector","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","rules","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-tip","calloutTip","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","connector","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","rules","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -62461,6 +62509,12 @@ const mediaRulesValueBoxPlotSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -62695,7 +62749,7 @@ const mediaRulesValueBoxPlotSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -63019,6 +63073,12 @@ const ZCRuleValueBoxPlotSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -63238,7 +63298,7 @@ const ZCRuleValueBoxPlotSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","rule","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","rule","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -85736,7 +85796,7 @@ const ZCScaleSchema = z.object({
   "label": z.lazy(() => scaleLabelSchema)
     .optional()
     .describe("Configures the object's label."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "line-cap": z.enum(LineCapEnum)
@@ -87848,6 +87908,12 @@ const scaleItemSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -88010,7 +88076,7 @@ const scaleItemSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","decimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","position","rect-shortcut","rectShortcut","rtl","rules","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","x","y","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","decimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","position","rect-shortcut","rectShortcut","rtl","rules","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","x","y","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -88262,6 +88328,12 @@ const mediaRulesScaleItemSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -88433,7 +88505,7 @@ const mediaRulesScaleItemSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","decimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","position","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","x","y","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","decimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","position","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","x","y","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -88685,6 +88757,12 @@ const ZCRuleScaleItemSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -88841,7 +88919,7 @@ const ZCRuleScaleItemSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","decimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","position","rect-shortcut","rectShortcut","rtl","rule","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","x","y","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","decimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","position","rect-shortcut","rectShortcut","rtl","rule","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","x","y","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -89450,7 +89528,7 @@ const scaleKSchema = z.object({
   "itemsOverlap": booleanLike
     .optional()
     .describe("To force all of the scale items to display. It is generally used with the 'max-items' attribute."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "log-base": numberLike
@@ -89720,7 +89798,7 @@ const mediaRulesScaleKSchema = z.object({
   "itemsOverlap": booleanLike
     .optional()
     .describe("To force all of the scale items to display. It is generally used with the 'max-items' attribute."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "log-base": numberLike
@@ -89966,7 +90044,7 @@ const scaleMSchema = z.object({
   "itemsOverlap": booleanLike
     .optional()
     .describe("To force all of the scale items to display. It is generally used with the 'max-items' attribute."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "log-base": numberLike
@@ -90332,7 +90410,7 @@ const scaleRSchema = z.object({
   "itemsOverlap": booleanLike
     .optional()
     .describe("To force all of the scale items to display. It is generally used with the 'max-items' attribute."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "map": z.string()
@@ -93416,7 +93494,7 @@ const mediaRulesScaleRSchema = z.object({
   "itemsOverlap": booleanLike
     .optional()
     .describe("To force all of the scale items to display. It is generally used with the 'max-items' attribute."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "map": z.string()
@@ -93773,7 +93851,7 @@ const scaleVSchema = z.object({
   "itemsOverlap": booleanLike
     .optional()
     .describe("To force all of the scale items to display. It is generally used with the 'max-items' attribute."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "log-base": numberLike
@@ -94142,7 +94220,7 @@ const mediaRulesScaleVSchema = z.object({
   "itemsOverlap": booleanLike
     .optional()
     .describe("To force all of the scale items to display. It is generally used with the 'max-items' attribute."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "log-base": numberLike
@@ -94466,7 +94544,7 @@ const scaleXSchema = z.object({
   "label": z.lazy(() => scaleLabelSchema)
     .optional()
     .describe("Configures the object's label."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "line-color": z.string()
@@ -94877,7 +94955,7 @@ const mediaRulesScaleXSchema = z.object({
   "itemsOverlap": booleanLike
     .optional()
     .describe("To force all of the scale items to display. It is generally used with the 'max-items' attribute."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "line-color": z.string()
@@ -95441,6 +95519,12 @@ const scaleItemXSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -95573,7 +95657,7 @@ const scaleItemXSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","js-rule","jsRule","map","max-chars","maxChars","max-width","maxWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rules","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","js-rule","jsRule","map","max-chars","maxChars","max-width","maxWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rules","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -95822,6 +95906,12 @@ const ZCRulesScaleItemXSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -95954,7 +96044,7 @@ const ZCRulesScaleItemXSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","js-rule","jsRule","map","max-chars","maxChars","max-width","maxWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rule","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","js-rule","jsRule","map","max-chars","maxChars","max-width","maxWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rule","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -96059,7 +96149,7 @@ const ZCRuleScaleXSchema = z.object({
   "itemsOverlap": booleanLike
     .optional()
     .describe("To force all of the scale items to display. It is generally used with the 'max-items' attribute."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "line-color": z.string()
@@ -96476,7 +96566,7 @@ const scaleYSchema = z.object({
   "label": z.lazy(() => scaleLabelSchema)
     .optional()
     .describe("Configures the object's label."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "line-color": z.string()
@@ -97058,6 +97148,12 @@ const scaleItemYSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -97196,7 +97292,7 @@ const scaleItemYSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","js-rule","jsRule","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rules","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","js-rule","jsRule","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rules","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -97445,6 +97541,12 @@ const mediaRulesScaleItemYSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -97592,7 +97694,7 @@ const mediaRulesScaleItemYSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","js-rule","jsRule","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","js-rule","jsRule","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -97841,6 +97943,12 @@ const ZCRulesScaleItemYSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -97973,7 +98081,7 @@ const ZCRulesScaleItemYSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","js-rule","jsRule","map","max-chars","maxChars","max-width","maxWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rule","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","js-rule","jsRule","map","max-chars","maxChars","max-width","maxWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rule","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -98090,7 +98198,7 @@ const mediaRulesScaleYSchema = z.object({
   "itemsOverlap": booleanLike
     .optional()
     .describe("To force all of the scale items to display. It is generally used with the 'max-items' attribute."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "line-color": z.string()
@@ -98762,6 +98870,12 @@ const labelSchema = z.object({
   "hoverState": z.lazy(() => stateLabelSchema)
     .optional()
     .describe("Sets the hover state styles of the object."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -99005,7 +99119,7 @@ const labelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","bottom-state","bottomState","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-tip","calloutTip","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","cursor","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","hover-state","hoverState","id","italic","line-gap-size","lineGapSize","line-height","lineHeight","line-segment-size","lineSegmentSize","line-style","lineStyle","map","margin","margin-bottom","marginBottom","margin-left","marginLeft","margin-right","marginRight","margin-top","marginTop","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","position","rect-shortcut","rectShortcut","rtl","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","tooltip","top-state","topState","underline","url","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","x","y","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","bottom-state","bottomState","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-tip","calloutTip","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","cursor","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","hover-state","hoverState","html-mode","htmlMode","id","italic","line-gap-size","lineGapSize","line-height","lineHeight","line-segment-size","lineSegmentSize","line-style","lineStyle","map","margin","margin-bottom","marginBottom","margin-left","marginLeft","margin-right","marginRight","margin-top","marginTop","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","position","rect-shortcut","rectShortcut","rtl","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","tooltip","top-state","topState","underline","url","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","x","y","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -99311,6 +99425,12 @@ const mediaRulesLabelSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -99530,7 +99650,7 @@ const mediaRulesLabelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","cursor","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","id","italic","line-gap-size","lineGapSize","line-height","lineHeight","line-segment-size","lineSegmentSize","line-style","lineStyle","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","position","rect-shortcut","rectShortcut","rtl","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","url","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","x","y","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","cursor","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","html-mode","htmlMode","id","italic","line-gap-size","lineGapSize","line-height","lineHeight","line-segment-size","lineSegmentSize","line-style","lineStyle","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","position","rect-shortcut","rectShortcut","rtl","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","url","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","x","y","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -99827,6 +99947,12 @@ const stateLabelSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "italic": booleanLike
     .optional()
     .describe("Sets whether the text is displayed with italicized characters or not."),
@@ -101018,6 +101144,12 @@ const graphShapeLabelSchema = z.object({
   "width": numberLike
     .optional()
     .describe("Sets the object's width."),
+  "wrap-text": booleanLike
+    .optional()
+    .describe("Sets whether the text will wrap, depending on the width of the object."),
+  "wrapText": booleanLike
+    .optional()
+    .describe("Sets whether the text will wrap, depending on the width of the object."),
   "z-index": numberLike
     .optional()
     .describe("Sets the z position of the object. Objects with higher z indexes will appear \"above\" those with lower z index values."),
@@ -101033,7 +101165,7 @@ const graphShapeLabelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","url","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -101417,6 +101549,12 @@ const mediaRulesGraphShapeLabelSchema = z.object({
   "width": numberLike
     .optional()
     .describe("Sets the object's width."),
+  "wrap-text": booleanLike
+    .optional()
+    .describe("Sets whether the text will wrap, depending on the width of the object."),
+  "wrapText": booleanLike
+    .optional()
+    .describe("Sets whether the text will wrap, depending on the width of the object."),
   "z-index": numberLike
     .optional()
     .describe("Sets the z position of the object. Objects with higher z indexes will appear \"above\" those with lower z index values."),
@@ -101432,7 +101570,7 @@ const mediaRulesGraphShapeLabelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","url","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -116237,6 +116375,12 @@ const scaleItem2Schema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -116381,7 +116525,7 @@ const scaleItem2Schema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","position","rect-shortcut","rectShortcut","rtl","rules","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","x","y","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","position","rect-shortcut","rectShortcut","rtl","rules","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","x","y","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -118163,6 +118307,12 @@ const valueBoxSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -118388,7 +118538,7 @@ const valueBoxSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","rules","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","rules","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -118712,6 +118862,12 @@ const mediaRulesValueBoxSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -118946,7 +119102,7 @@ const mediaRulesValueBoxSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -119270,6 +119426,12 @@ const ZCRuleValueBoxSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -119489,7 +119651,7 @@ const ZCRuleValueBoxSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","rule","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","connected","decimals","decimals-separator","decimalsSeparator","default-value","defaultValue","exponent","exponent-decimals","exponentDecimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","joined","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","max-width","maxWidth","negation","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","offset-z","offsetZ","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","placement","rect-shortcut","rectShortcut","rtl","rule","shadow","shadow-alpha","shadowAlpha","shadow-angle","shadowAngle","shadow-blur","shadowBlur","shadow-color","shadowColor","shadow-distance","shadowDistance","shared","short","target","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","type","underline","url","vertical-align","verticalAlign","visible","width","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -120863,6 +121025,12 @@ const bubbleLegendItemSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -120986,7 +121154,7 @@ const bubbleLegendItemSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","color","decimals","decimals-separator","decimalsSeparator","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rules","short","text","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","underline","vertical-align","verticalAlign","visible","width","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","auto-align","autoAlign","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","color","decimals","decimals-separator","decimalsSeparator","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","js-rule","jsRule","line-height","lineHeight","lock-rotation","lockRotation","map","max-chars","maxChars","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rules","short","text","text-alpha","textAlpha","text-decoration","textDecoration","thousands-separator","thousandsSeparator","underline","vertical-align","verticalAlign","visible","width","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -121232,6 +121400,12 @@ const bubbleCircleLabelSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -121355,7 +121529,7 @@ const bubbleCircleLabelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","color","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","id","italic","line-height","lineHeight","map","max-chars","maxChars","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","z-index","zIndex"];
+    const fixedKeys: string[] = ["alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","color","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","html-mode","htmlMode","id","italic","line-height","lineHeight","map","max-chars","maxChars","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -121601,6 +121775,12 @@ const mediaRulesBubbleCircleLabelSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -121742,7 +121922,7 @@ const mediaRulesBubbleCircleLabelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","color","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","z-index","zIndex"];
+    const fixedKeys: string[] = ["alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","color","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","html-mode","htmlMode","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -122375,6 +122555,12 @@ const colorScaleItemSchema = z.object({
   "gradientStops": z.string()
     .optional()
     .describe("Sets the gradient stops for a complex background gradient consisting of 2 or more colors. To be used with gradient-colors."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -122471,7 +122657,7 @@ const colorScaleItemSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","class","color","decimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","id","italic","line-height","lineHeight","map","max-chars","maxChars","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","padding","padding-left","paddingLeft","padding-right","paddingRight","rect-shortcut","rectShortcut","rtl","rules","text","text-alpha","textAlpha","text-decoration","textDecoration","underline","visible","z-index","zIndex"];
+    const fixedKeys: string[] = ["alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","class","color","decimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","html-mode","htmlMode","id","italic","line-height","lineHeight","map","max-chars","maxChars","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","padding","padding-left","paddingLeft","padding-right","paddingRight","rect-shortcut","rectShortcut","rtl","rules","text","text-alpha","textAlpha","text-decoration","textDecoration","underline","visible","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -122699,6 +122885,12 @@ const mediaRulesColorScaleItemSchema = z.object({
   "gradientStops": z.string()
     .optional()
     .describe("Sets the gradient stops for a complex background gradient consisting of 2 or more colors. To be used with gradient-colors."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -122810,7 +123002,7 @@ const mediaRulesColorScaleItemSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","class","color","decimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","padding","padding-left","paddingLeft","padding-right","paddingRight","rect-shortcut","rectShortcut","rtl","text","text-alpha","textAlpha","text-decoration","textDecoration","underline","visible","z-index","zIndex"];
+    const fixedKeys: string[] = ["alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","class","color","decimals","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","html-mode","htmlMode","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","padding","padding-left","paddingLeft","padding-right","paddingRight","rect-shortcut","rectShortcut","rtl","text","text-alpha","textAlpha","text-decoration","textDecoration","underline","visible","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -123077,6 +123269,12 @@ const multiguideLabelSchema = z.object({
   "hoverState": z.lazy(() => stateMultiguideLabelSchema)
     .optional()
     .describe("Sets the hover state styles of the object."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -123230,7 +123428,7 @@ const multiguideLabelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","bottom-state","bottomState","center-ref","centerRef","class","clip-text","clipText","color","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","hover-state","hoverState","id","italic","line-gap-size","lineGapSize","line-height","lineHeight","line-segment-size","lineSegmentSize","line-style","lineStyle","map","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-left","paddingLeft","padding-right","paddingRight","position","rect-shortcut","rectShortcut","rtl","target","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","top-state","topState","underline","url","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","bottom-state","bottomState","center-ref","centerRef","class","clip-text","clipText","color","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","hover-state","hoverState","html-mode","htmlMode","id","italic","line-gap-size","lineGapSize","line-height","lineHeight","line-segment-size","lineSegmentSize","line-style","lineStyle","map","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-left","paddingLeft","padding-right","paddingRight","position","rect-shortcut","rectShortcut","rtl","target","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","top-state","topState","underline","url","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -123485,6 +123683,12 @@ const mediaRulesMultiguideLabelSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -123644,7 +123848,7 @@ const mediaRulesMultiguideLabelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","id","italic","line-gap-size","lineGapSize","line-height","lineHeight","line-segment-size","lineSegmentSize","line-style","lineStyle","map","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-left","paddingLeft","padding-right","paddingRight","position","rect-shortcut","rectShortcut","rtl","target","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","url","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex","z-sort","zSort"];
+    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","html-mode","htmlMode","id","italic","line-gap-size","lineGapSize","line-height","lineHeight","line-segment-size","lineSegmentSize","line-style","lineStyle","map","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-left","paddingLeft","padding-right","paddingRight","position","rect-shortcut","rectShortcut","rtl","target","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","url","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex","z-sort","zSort"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -123893,6 +124097,12 @@ const stateMultiguideLabelSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "italic": booleanLike
     .optional()
     .describe("Sets whether the text is displayed with italicized characters or not."),
@@ -124100,7 +124310,7 @@ const scaleY2Schema = z.object({
   "label": z.lazy(() => scaleLabelSchema)
     .optional()
     .describe("Configures the object's label."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "line-color": z.string()
@@ -124499,7 +124709,7 @@ const mediaRulesScaleY2Schema = z.object({
   "itemsOverlap": booleanLike
     .optional()
     .describe("To force all of the scale items to display. It is generally used with the 'max-items' attribute."),
-  "labels": z.array(numberLike.or(z.string()))
+  "labels": z.array(numberLike.or(z.string())).or(z.string())
     .optional()
     .describe("Sets the labels."),
   "line-color": z.string()
@@ -125075,6 +125285,12 @@ const toolbar3dTriggerSchema = z.object({
   "hoverState": z.lazy(() => stateToolbar3dTriggerSchema)
     .optional()
     .describe("Sets the style for the hover state of the object."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -125180,7 +125396,7 @@ const toolbar3dTriggerSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","bottom-state","bottomState","center-ref","centerRef","class","clip-text","clipText","color","cursor","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","hover-state","hoverState","id","italic","map","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","position","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","top-state","topState","underline","vertical-align","verticalAlign","visible","width","x","y","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","bottom-state","bottomState","center-ref","centerRef","class","clip-text","clipText","color","cursor","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","hover-state","hoverState","html-mode","htmlMode","id","italic","map","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","position","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","top-state","topState","underline","vertical-align","verticalAlign","visible","width","x","y","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -125441,6 +125657,12 @@ const mediaRulesToolbar3dTriggerSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -125552,7 +125774,7 @@ const mediaRulesToolbar3dTriggerSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","cursor","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","id","italic","map","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","position","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","x","y","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","anchor","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","cursor","default-value","defaultValue","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","flat","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","html-mode","htmlMode","id","italic","map","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","position","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","x","y","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -125804,6 +126026,12 @@ const stateToolbar3dTriggerSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "italic": booleanLike
     .optional()
     .describe("Sets whether the text is displayed with italicized characters or not."),
@@ -126107,6 +126335,12 @@ const scaleItemRKSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -126257,7 +126491,7 @@ const scaleItemRKSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["alpha","angle","auto-align","autoAlign","auto-rotate","autoRotate","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","js-rule","jsRule","line-width","lineWidth","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rules","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
+    const fixedKeys: string[] = ["alpha","angle","auto-align","autoAlign","auto-rotate","autoRotate","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","js-rule","jsRule","line-width","lineWidth","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","rules","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -126509,6 +126743,12 @@ const mediaRulesScaleItemRKSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -126668,7 +126908,7 @@ const mediaRulesScaleItemRKSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["alpha","angle","auto-align","autoAlign","auto-rotate","autoRotate","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","js-rule","jsRule","line-width","lineWidth","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
+    const fixedKeys: string[] = ["alpha","angle","auto-align","autoAlign","auto-rotate","autoRotate","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","js-rule","jsRule","line-width","lineWidth","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-r","offsetR","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","wrap-text","wrapText","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -126959,6 +127199,12 @@ const scaleLabelSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -127082,7 +127328,7 @@ const scaleLabelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-tip","calloutTip","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","line-height","lineHeight","map","max-chars","maxChars","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-tip","calloutTip","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","line-height","lineHeight","map","max-chars","maxChars","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -127367,6 +127613,12 @@ const mediaRulesScaleLabelSchema = z.object({
   "height": numberLike
     .optional()
     .describe("Sets the object's height."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -127508,7 +127760,7 @@ const mediaRulesScaleLabelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","html-mode","htmlMode","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","visible","width","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -127805,6 +128057,12 @@ const scaleMarkerLabelSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -127931,7 +128189,7 @@ const scaleMarkerLabelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-tip","calloutTip","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","width","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-tip","calloutTip","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","html-mode","htmlMode","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","width","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -128222,6 +128480,12 @@ const mediaRulesScaleMarkerLabelSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -128360,7 +128624,7 @@ const mediaRulesScaleMarkerLabelSchema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","width","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","html-mode","htmlMode","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-height","maxHeight","max-width","maxWidth","min-height","minHeight","min-width","minWidth","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","underline","vertical-align","verticalAlign","width","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
@@ -128648,6 +128912,12 @@ const stateScaleMarkerLabelSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "italic": booleanLike
     .optional()
     .describe("Sets whether the text is displayed with italicized characters or not."),
@@ -129017,6 +129287,12 @@ const scaleMarkerLabelStateSchema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "italic": booleanLike
     .optional()
     .describe("Sets whether the text is displayed with italicized characters or not."),
@@ -129401,6 +129677,12 @@ const scaleMarkerLabelState2Schema = z.object({
   "hook": z.string()
     .optional()
     .describe("Hooks the label to specified node or scale index. The plot value refers to the index of a series object and index refers to the specific value within series. Ex. \"node:index=4\" | \"node:plot=0,index=1\" | \"scale:name=scale-y,index=3\" | \"scale:value=1420501300000\" (timestamp)."),
+  "html-mode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
+  "htmlMode": booleanLike
+    .optional()
+    .describe("To create HTML plot labels, set the value to `true`, and then in the attribute, provide your HTML markup."),
   "id": z.string()
     .optional()
     .describe("Sets the id of the object."),
@@ -129533,7 +129815,7 @@ const scaleMarkerLabelState2Schema = z.object({
 }).loose()
   .superRefine((obj, ctx) => {
     const objRecord = obj as Record<string, unknown>;
-    const fixedKeys: string[] = ["align","alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","bottom-state","bottomState","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-tip","calloutTip","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","top-state","topState","underline","vertical-align","verticalAlign","width","z-index","zIndex"];
+    const fixedKeys: string[] = ["align","alpha","angle","background-clip","backgroundClip","background-color","backgroundColor","background-color-1","backgroundColor1","background-color-2","backgroundColor2","background-fit","backgroundFit","background-image","backgroundImage","background-position","backgroundPosition","background-repeat","backgroundRepeat","background-scale","backgroundScale","bold","border","border-alpha","borderAlpha","border-bottom","borderBottom","border-color","borderColor","border-left","borderLeft","border-radius","borderRadius","border-radius-bottom-left","borderRadiusBottomLeft","border-radius-bottom-right","borderRadiusBottomRight","border-radius-top-left","borderRadiusTopLeft","border-radius-top-right","borderRadiusTopRight","border-right","borderRight","border-top","borderTop","border-width","borderWidth","bottom-state","bottomState","callout","callout-extension","calloutExtension","callout-height","calloutHeight","callout-hook","calloutHook","callout-offset","calloutOffset","callout-position","calloutPosition","callout-ratio","calloutRatio","callout-tip","calloutTip","callout-width","calloutWidth","center-ref","centerRef","class","clip-text","clipText","color","fill-angle","fillAngle","fill-offset-x","fillOffsetX","fill-offset-y","fillOffsetY","fill-type","fillType","font-angle","fontAngle","font-color","fontColor","font-family","fontFamily","font-size","fontSize","font-style","fontStyle","font-weight","fontWeight","gradient-colors","gradientColors","gradient-stops","gradientStops","height","hook","html-mode","htmlMode","id","italic","line-height","lineHeight","map","max-chars","maxChars","max-width","maxWidth","media-rules","mediaRules","offset-x","offsetX","offset-y","offsetY","overlap","padding","padding-bottom","paddingBottom","padding-left","paddingLeft","padding-right","paddingRight","padding-top","paddingTop","rect-shortcut","rectShortcut","rtl","text","text-align","textAlign","text-alpha","textAlpha","text-decoration","textDecoration","top-state","topState","underline","vertical-align","verticalAlign","width","z-index","zIndex"];
     const dynamicMap: { regex: RegExp; schema: ZodTypeAny }[] = [
       { regex: /^(data[A-Za-z0-9]*|data-.+)$/, schema: z.any() }
     ];
